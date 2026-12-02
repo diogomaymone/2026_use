@@ -1,0 +1,738 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Japan December 2026</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Japan 26">
+<meta name="theme-color" content="#171b2e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+/* Layout: sticky date strip on top, one day as a timetable below; phone-first single column */
+:root{
+  --bg:#eef0f5; --surface:#ffffff; --ink:#1a2040; --muted:#5f6684; --line:#dde1ea;
+  --accent:#2c44c4; --accent-soft:#e6eafb;
+  --booked:#b77700; --booked-soft:#fff3d6; --done:#2f8754; --risk:#c2412d;
+  --f-display:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --f-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1120; --surface:#171b2e; --ink:#e6e8f2; --muted:#9aa0bd; --line:#2a3050;
+  --accent:#93a3ff; --accent-soft:#232a4d; --booked:#f0b53a; --booked-soft:#3a2f14; --done:#5cc58a; --risk:#ff8a75;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1120; --surface:#171b2e; --ink:#e6e8f2; --muted:#9aa0bd; --line:#2a3050;
+  --accent:#93a3ff; --accent-soft:#232a4d; --booked:#f0b53a; --booked-soft:#3a2f14; --done:#5cc58a; --risk:#ff8a75;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--f-body);margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button,a,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+a{color:var(--accent)}
+
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px;padding-block:10px 6px}
+.brand{font:700 17px/1.1 var(--f-display);letter-spacing:.01em}
+.brand small{display:block;font:500 12px var(--f-body);color:var(--muted);letter-spacing:0}
+.top .sp{flex:1}
+.tab{padding:6px 12px;border-radius:999px;font-weight:600;font-size:13px;color:var(--muted)}
+.tab[aria-current="true"]{background:var(--accent-soft);color:var(--accent)}
+.strip{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding-block:6px 10px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.chip{scroll-snap-align:center;flex:0 0 auto;width:54px;padding:6px 0 7px;border-radius:12px;text-align:center;border:1px solid var(--line);background:var(--bg);position:relative}
+.chip .w{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.chip .n{display:block;font:600 18px/1.15 var(--f-mono)}
+.chip .k{display:block;font:500 10.5px var(--f-display);color:var(--muted);white-space:nowrap;overflow:hidden}
+.chip .bar{position:absolute;left:8px;right:8px;bottom:3px;height:2px;border-radius:2px;background:var(--line);overflow:hidden}
+.chip .bar i{display:block;height:100%;background:var(--done)}
+.chip[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.chip[aria-current="true"] .w,.chip[aria-current="true"] .k{color:inherit;opacity:.85}
+.chip.today::after{content:"";position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--risk)}
+
+main{padding-block:18px 40px}
+.dayhead{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:end}
+.kanji{grid-row:span 2;font:700 44px/1 var(--f-display);color:var(--accent);letter-spacing:.02em}
+.dayhead h1{margin:0;font:700 21px/1.2 var(--f-display);text-wrap:balance}
+.meta{color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.meta b{color:var(--ink);font-weight:600}
+.prog{margin-top:12px;display:flex;align-items:center;gap:10px;font:500 12px var(--f-mono);color:var(--muted)}
+.prog .track{flex:1;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.prog .track i{display:block;height:100%;background:var(--done);transition:width .3s}
+
+.banner{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--accent-soft);display:flex;gap:10px;align-items:baseline}
+.banner .lbl{font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}
+.banner .txt{font-weight:600;min-width:0}
+
+h2.sec{margin:22px 0 6px;font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.list{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:grid;grid-template-columns:58px 1fr 44px;gap:0 10px;padding:11px 8px 11px 12px;border-top:1px solid var(--line);align-items:start}
+.row:first-child{border-top:0}
+.t{font:500 12.5px/1.5 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--muted);padding-top:1px}
+.t span{display:block}
+.body{min-width:0}
+.nm{font-weight:600;line-height:1.3}
+.note{color:var(--muted);font-size:13px;margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;align-items:center}
+.tg{font:600 10px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border-radius:5px;border:1px solid var(--line);color:var(--muted)}
+.tg.B{background:var(--booked-soft);border-color:transparent;color:var(--booked)}
+.tg.C{border-color:var(--accent);color:var(--accent)}
+.tg.O{border-style:dashed}
+.tg.R{border-color:var(--risk);color:var(--risk)}
+.map{font:600 11px var(--f-mono);text-decoration:none;padding:3px 6px;border-radius:5px;background:var(--accent-soft)}
+.chk{width:38px;height:38px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;justify-self:end}
+.chk svg{width:18px;height:18px;opacity:0}
+.row.done .chk{background:var(--done);border-color:var(--done)}
+.row.done .chk svg{opacity:1}
+.row.done .nm{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.row.done .note,.row.done .tags{opacity:.6}
+.row.bk{background:linear-gradient(90deg,var(--booked-soft),transparent 70%)}
+.row.tr{padding-block:7px}
+.row.tr .nm{font-weight:500;font-size:13.5px;color:var(--muted)}
+.row.tr .nm::before{content:"→ ";color:var(--accent)}
+.row.tr .note{font-size:12.5px}
+.row.now{box-shadow:inset 3px 0 0 var(--risk)}
+.row.now .t{color:var(--risk);font-weight:600}
+
+details{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+details>summary{padding:12px 14px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"+";font:600 16px var(--f-mono);color:var(--muted)}
+details[open]>summary::after{content:"–"}
+details>summary small{font-weight:500;color:var(--muted)}
+details .list{border:0;border-top:1px solid var(--line);border-radius:0 0 14px 14px}
+.tips{padding:0 14px 12px;margin:0;color:var(--muted);font-size:13.5px;display:grid;gap:8px}
+.tips p{margin:0;max-width:65ch}
+
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.pager button{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-weight:600;font-size:13px}
+.pager button:disabled{opacity:.35;cursor:default}
+
+.bkrow{display:grid;grid-template-columns:76px 1fr;gap:10px;padding:11px 12px;border-top:1px solid var(--line);text-align:left;width:100%}
+.bkrow:first-child{border-top:0}
+.bkrow .d{font:600 12.5px/1.4 var(--f-mono);color:var(--booked)}
+.bkrow .d span{display:block;color:var(--muted);font-weight:500}
+.foot{margin-top:28px;color:var(--muted);font-size:12px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">Japan · Dec 2026<small id="status">&nbsp;</small></div>
+      <div class="sp"></div>
+      <button class="tab" id="tabDay" aria-current="true">Days</button>
+      <button class="tab" id="tabBk">Bookings</button>
+    </div>
+    <nav class="strip" id="strip" aria-label="Trip days"></nav>
+  </div>
+</header>
+<main class="wrap" id="main"><p>Loading itinerary…</p></main>
+
+<script>
+/* Tags: B booked · C core · O optional · F free · P paid · G partner pick · T transit · W weather · R tight timing
+   Item: [time, name, tags, note, map query (optional)] */
+const DAYS=[
+{d:"2026-12-06",city:"Osaka",k:"大阪",title:"Arrival, Tennoji & Shinsekai",stay:"Tobita Shinchi",sun:"16:47",mc:"Osaka",
+tips:["Harukas: be on the main deck before 16:30 and stay through twilight. If the heliport tour is full, spend the time on the main deck and go to the Christmas Market a bit earlier."],
+items:[
+["11:20","Land at KIX","B T","Immigration + airport exit, ~1 hr"],
+["12:30-13:25","Nankai to Shin-Imamiya","T","Airport Express / Rapi:t ~35-40 min, then ~12 min walk to check-in"],
+["13:45-14:25","Lunch near Tobita Shinchi","","Plenty of casual options; no need to plan"],
+["14:45-15:35","Isshin-ji Temple","F","Bone Buddha halls (Sanzenbutsudo), modern gate. Inner halls 9:00-16:00. ~15-20 min walk via Tennoji Park"],
+["15:35-15:55","Walk to HARUKAS 300","T","Via Tennoji Park / station"],
+["15:55-16:10","Entry & heliport registration","","16F tickets, then register at the 60F info counter for the 17:10 heliport tour"],
+["16:10-17:05","HARUKAS 300 Observatory","C P","Daylight, sunset ~16:47, city lights. ¥1,980 advance / ¥2,200 same-day","Abeno Harukas 300 Osaka"],
+["17:10-17:35","Heliport Tour","O P","+¥1,500, ~10 min on the roof. First-come, weather dependent"],
+["17:35-18:05","Ten-Shiba Christmas Market","G F","Tennoji Park, 11:00-21:00. Browse, photos, snack","Tenshiba Tennoji Park"],
+["18:05-18:20","Walk to Shinsekai","T","~10-15 min through the park"],
+["18:20-18:40","Shinsekai neon loop","C F","Tsutenkaku exterior, Janjan-Yokocho, lit streets","Tsutenkaku"],
+["18:40-19:20","Kasuga Gorakujo","C","Retro cabinets, medal games, Showa feel. Sun to 22:00","Kasuga Gorakujo Shinsekai"],
+["19:20-19:50","New Star Smart Ball","O","~50 vintage Smart Ball machines. Irregular closures, 18+ only","Smart Ball New Star Shinsekai"],
+["19:50-20:40","Kushikatsu dinner","","Janjan-Yokocho area. Daruma is one option (to 22:30)","Kushikatsu Daruma Shinsekai"],
+["20:40-21:00","Walk back to Tobita Shinchi","T","~15-20 min, early night"]]},
+
+{d:"2026-12-07",city:"Osaka",k:"大阪",title:"Ikeda, Minoh & Katsuoji",stay:"Tobita Shinchi",sun:"16:47",mc:"Minoh Osaka",
+tips:["Minoh trail reopened Aug 2026; the fire-site section is fenced and narrower, so walk slower there.","Double-check the Line 30 bus timetable from Katsuoji closer to the date."],
+items:[
+["08:00-09:15","Travel to Ikeda","T","Dobutsuen-mae, subway + Hankyu Takarazuka Line via Umeda. Grab food on the way"],
+["09:15-09:35","Ikeda Castle Ruins","F","Small and free","Ikeda Castle Park"],
+["09:35-10:15","Explore around the castle","","40 min buffer","Ikeda Castle Park"],
+["10:15-10:55","Travel to Minoh","T","~40 min"],
+["10:55-11:35","Ooedo Onsen Monogatari (view)","","Ride the big panoramic elevator for the view","Oedo Onsen Monogatari Minoh"],
+["11:35-12:35","Walk to Minoh Falls","F","~45 min to Minoh Park, ~15 min more along the falls road","Minoo Park"],
+["12:35-13:35","Minoh Falls + lunch","C F","Hototogisu (riverside teishoku) or Kajikasou (lunch 11-15). Ready to move ~13:50","Minoo Falls"],
+["13:50-15:00","Uphill walk to Katsuoji","T","~1 hr. Arrive by 15:00"],
+["15:00-16:15","Katsuoji","C P","The daruma temple","Katsuoji Temple"],
+["16:20-17:32","Transit to Orange Street","T","Line 30 bus to Minoh-Kayano, train toward Namba/Shinsaibashi. ~¥1,130"],
+["17:32-20:00","Orange Street (Horie)","","Shops till closing, maybe dinner. Picks below","Orange Street Horie Osaka"]],
+lists:[{t:"Orange Street picks",i:[
+["JAM Horie","~9,000 items, American casual + experimental"],["2nd Street Horie","Easy vintage / streetwear"],["Kindal","Consignment, designer, archive pieces"],["A.M.B","Fashion / vintage (partner pick)"],["Living House Salone / ACME / Timeless Comfort","Design furniture, retro homeware"],["ASOKO","Cheap novelty goods"],["Biotop Corner Shop / Cubierta","Café + florist, rooftop pizza"],["Enjoy Cafe","~¥1,000 lunch sets, 9:00-23:00"],["Oh! Oui Oui","Hand-drip kissaten"],["MSPC Product Sort","Menswear / bags; check hours"]]}]},
+
+{d:"2026-12-08",city:"Kyoto",k:"京都",title:"Fushimi Inari, Higashiyama & night lights",stay:"Tobita Shinchi",sun:"16:45",mc:"Kyoto",
+tips:["Running late: drop Ōtoyo first, then shorten Okazaki and Hōnen-in. Keep Ginkaku-ji before 16:30 and Kōdai-ji by 18:00.","Want the Yotsutsuji climb at Fushimi Inari (+1-1.5 h)? Drop Ōtoyo, Hōnen-in and/or Okazaki instead of rushing the closing times."],
+items:[
+["07:00-08:30","Tobita Shinchi → Inari","T","JR via Osaka/Kyoto, then JR Nara Line LOCAL to Inari. Don't board a rapid that skips Inari"],
+["08:30-09:15","Fushimi Inari Taisha","C F","Lower route only: main shrine, Senbon Torii, Okusha Hōhaisho, back"],
+["09:15-10:05","Transit to Kiyomizu-dera","T","Keihan to Kiyomizu-Gojo, then 20-30 min uphill"],
+["10:05-11:05","Kiyomizu-dera","C P","Main hall, views, grounds loop. ¥500"],
+["11:05-11:25","Sannenzaka & Ninenzaka","F","Downhill through the old lanes"],
+["11:25-11:35","Ishibe Kōji","F","Short lane, photo stop","Ishibe Koji Kyoto"],
+["11:35-11:45","Yasui Konpiragū","F","Enkiri Enmusubi stone: cut bad ties, make good ones","Yasui Konpiragu"],
+["11:50-12:30","Kennin-ji","C P","Dragon paintings, gardens. ¥800, last reception 16:30"],
+["12:30-13:00","Lunch near Kennin-ji / Gion","","Quick, close to the taxi pickup"],
+["13:00-13:20","Taxi to Eikandō","T","~20 min"],
+["13:20-14:20","Eikandō (daytime)","C P","¥1,000. Illumination ended Dec 6. Last admission 16:00","Eikando Zenrinji"],
+["14:20-14:40","Walk to Okazaki Shrine","T",""],
+["14:40-14:50","Okazaki Shrine","F","Rabbit shrine"],
+["15:05-15:15","Ōtoyo Shrine","O F","Canal-side; first to drop","Otoyo Shrine Kyoto"],
+["15:30-15:50","Hōnen-in","O F","Grounds close ~16:00","Honen-in Kyoto"],
+["16:05-16:35","Ginkaku-ji","C P","¥1,000. Last entry 16:30, out by 16:50"],
+["16:35-17:25","Transit to Gion","T","Bus from Ginkakuji-michi or taxi; allow 45-50 min"],
+["17:25-18:00","Gion / Yasaka stroll","F","Toward Kōdai-ji as the lights come on","Yasaka Shrine"],
+["18:00-19:00","Kōdai-ji illumination","C P","Combined ticket with Entoku-in ¥1,200. Last entry 21:30","Kodaiji Temple"],
+["19:00-19:30","Entoku-in illumination","P","Next door","Entokuin Kyoto"],
+["19:45-20:45","Dinner, Gion / Higashiyama","","Sit-down near Entoku-in or Yasaka Pagoda"],
+["20:45-21:15","Yasaka Pagoda & Gion stroll","F","Lantern-lit walk","Yasaka Pagoda Hokanji"],
+["21:15-23:00","Return to Osaka","T","Gion-Shijō, Keihan to Yodoyabashi, Midosuji to Dobutsuen-mae. Home ~22:45-23:15"]]},
+
+{d:"2026-12-09",city:"Kyoto",k:"京都",title:"Kinkaku-ji, central Kyoto & teamLab",stay:"Tobita Shinchi",sun:"16:45",mc:"Kyoto",
+tips:["Protect Shōsei-en (last entry 15:30) and teamLab (arrive by 16:45). Slipping? Cut GOOD morning first, then make the Hongan-ji temples a brief pass.","Optional browsing near Nishiki only if ahead: CHISO GALLERY, Pro Antiques Komu, Nuunu Kyoto."],
+items:[
+["07:00-09:00","Tobita Shinchi → Kinkaku-ji","T","90-110 min door to door"],
+["09:00-09:40","Kinkaku-ji","C P","At opening. ¥500"],
+["09:40-10:05","Walk to Ryōan-ji","T","Kinukake-no-Michi, 20-25 min"],
+["10:05-10:40","Ryōan-ji","C P","Rock garden + pond. ~¥600","Ryoanji"],
+["10:40-11:15","Taxi to Garden of Fine Arts","T","25-35 min"],
+["11:15-11:45","Kyoto Garden of Fine Arts","P","Open-air garden gallery. ¥200","Kyoto Prefectural Garden of Fine Arts"],
+["11:45-12:20","Transit to Nishiki Market","T","Kitayama, Karasuma Line to Shijō, walk to west end"],
+["12:20-13:05","Nishiki Market","C F","Browse + grazing lunch. Some vendors shut Wednesdays"],
+["13:05-13:15","Pontocho","F","Lantern alley"],
+["13:15-13:25","Kamo River walk south","F","Toward Kawaramachi / Shijō","Kamo River Shijo Bridge"],
+["13:25-13:50","GOOD morning record bar","","Coffee + records. Reconfirm Wednesday hours","GOOD morning record bar Kyoto"],
+["13:50-14:20","Walk to Nishi Hongan-ji","T","25-30 min"],
+["14:20-14:35","Nishi Hongan-ji","O F","Main precinct + gate"],
+["14:35-14:50","Walk to Higashi Hongan-ji","T",""],
+["14:50-15:05","Higashi Hongan-ji","O F","Main hall"],
+["15:15-15:45","Shōsei-en Garden","C P","¥700+. Last entry 15:30","Shosei-en Garden"],
+["15:45-16:25","Walk to teamLab","T","25-30 min + buffer"],
+["16:30-19:30","teamLab Biovortex Kyoto","B C","Entry window 16:30-17:00. Hard latest 16:45","teamLab Biovortex Kyoto"],
+["19:30-20:00","Walk to Tō-ji","T","25-30 min"],
+["20:00-21:00","Tō-ji illumination","C P","Night ticket ¥1,000. Last admission 21:00","Toji Temple"],
+["21:00-21:20","Walk to Kyoto Station (Hachijō side)","T",""],
+["21:20-22:00","Dinner near Kyoto Station","","Quick sit-down","Kyoto Station Hachijo exit"],
+["22:00-23:15","Return to Osaka","T","JR to Osaka, Loop Line to Shin-Imamiya. Check trains on the day"]]},
+
+{d:"2026-12-10",city:"Nara",k:"奈良",title:"Nara Park, Naramachi & sake",stay:"Tobita Shinchi",sun:"16:46",mc:"Nara",
+tips:["Behind? Skip the reset, then shorten the Naramachi stroll. Keep Harushika before 16:30.","Decide the evening at 16:35: A for retro games and cameras, B for an easy central finish.","Nara Crafts Museum is closed until Feb 1; Kōfuku-ji's pagoda is wrapped for restoration."],
+items:[
+["07:15-07:42","Walk to JR Shin-Imamiya","T","10-12 min + buffer"],
+["07:42-08:19","JR Yamatoji Rapid → Nara","T","Direct. Confirm departure on the day"],
+["08:19-08:40","Walk to Kōfuku-ji","T","15-20 min"],
+["08:40-09:05","Kōfuku-ji","C F","Precinct only","Kofukuji"],
+["09:05-09:30","Walk to Isuien","T",""],
+["09:30-10:15","Isuien Garden","C P","¥1,200"],
+["10:15-10:25","Walk to Nandaimon","T",""],
+["10:25-12:05","Tōdai-ji","C P","Nandaimon, Daibutsuden (¥800), bell tower, Nigatsudō view","Todaiji"],
+["12:05-12:35","Lantern path to Kasuga Taisha","F","Forest route, deer, lanterns"],
+["12:35-13:20","Kasuga Taisha","C P","Precinct free; special worship area ¥700 (to 16:00)"],
+["13:20-13:50","Walk to Naramachi","T","Via Sarusawa-ike"],
+["13:50-14:35","Lunch at Susuranka","C","Mapo-tofu ramen. Lunch 11:00-15:00","Susuranka Nara"],
+["14:45-15:20","Naramachi Karakuri Toy Museum","C F","Hands-on Edo-Meiji mechanical toys","Naramachi Karakuri Omochakan"],
+["15:20-15:50","Naramachi machiya stroll","F","Craft shops, side streets","Naramachi"],
+["15:50-16:20","Harushika Brewery","C P","5-sake tasting ¥700. Last tasting 16:30","Harushika Sake Brewery"],
+["16:20-16:35","Quick reset","O","Konbini, restroom, sit down"]],
+alts:[{t:"Evening A: SeeYou + Hard Off",items:[
+["16:35-16:55","Walk to Kintetsu-Nara","T",""],
+["16:55-17:15","Kintetsu → Shin-Omiya","T","2-3 min train + 8-10 min walk"],
+["17:15-17:55","SeeYou Nara","","Curated secondhand clothing. To 20:00","SeeYou Nara"],
+["17:55-18:30","Walk to Hard Off","T","30-35 min"],
+["18:30-19:20","Hard Off / Off House Kashiwagi","C","Retro consoles, games, cameras, audio. To 20:00","Hard Off Nara Kashiwagi"],
+["19:20-20:00","Quick dinner","","Gyoza no Ohsho Kashiwagi as fallback","Gyoza no Ohsho Nara Kashiwagi"],
+["20:00-20:20","Walk to Kashiwagi-cho Minami stop","T","At the stand by 20:10"],
+["20:21-20:43","Bus 29 → Kintetsu-Nara","T R","Next bus ~21:31. Don't miss this one"],
+["20:45-21:50","Return to Osaka","T","Kintetsu to Osaka-Namba, Midosuji to Dobutsuen-mae"]]},
+{t:"Evening B: central Nara only",items:[
+["16:35-17:30","Extended Naramachi wander","O F","Sarusawa-ike, a café if open"],
+["17:30-18:20","Dinner near Kintetsu-Nara","","","Kintetsu Nara Station"],
+["18:20-19:30","Return to Osaka","T","Kintetsu to Osaka-Namba, Midosuji to Dobutsuen-mae"]]}]},
+
+{d:"2026-12-11",city:"Osaka",k:"大阪",title:"Minami: shrine, hobby crawl, Dotonbori",stay:"Tobita Shinchi",sun:"16:47",mc:"Osaka",
+tips:["Card shops open 12:00 on weekdays and Vault opens 13:00, so keep the crawl order.","Shops on Ota Road are 3-7 min apart; 5 min per hop is built in."],
+items:[
+["08:20-08:45","Leave for Sumiyoshi","T",""],
+["08:45-10:00","Sumiyoshi-taisha","","Leave by 10:00","Sumiyoshi Taisha"],
+["10:00-10:25","To Kuromon Market","T","Tram/subway via Namba"],
+["10:25-11:45","Kuromon Market","","Walk, eat, no rush"],
+["12:00-12:20","Namba Yasaka Shrine","F","Giant lion-head stage"],
+["12:35-12:50","Bee Honpo","","Sealed OP product / oripa","Bee Honpo Nipponbashi"],
+["12:55-13:15","Card Labo Namba","","Cheaper OP staples"],
+["13:20-13:35","DragonStar Nipponbashi","","OP singles"],
+["13:40-14:00","Vault Osaka","","High-end graded cards. Takeda Bldg 3F","Vault Osaka Nipponbashi"],
+["14:05-14:25","Full Ahead Nipponbashi","","Miyabi 5-ban Bldg 3F","Full Ahead Osaka Nipponbashi"],
+["14:30-15:00","Surugaya Nipponbashi","","Retro games, consoles, used media"],
+["15:05-15:25","TCG 193","","OP singles + supplies. BRIGHT Bldg","TCG 193 Nipponbashi"],
+["15:25-15:40","Walk to Shinsaibashi","T",""],
+["15:40-16:15","BOOKOFF PLUS Namba Ebisubashi","","B&V Bldg 2-3F, huge stock"],
+["16:25-16:45","Hands Shinsaibashi","G","Stationery, gadgets, craft tools"],
+["16:50-17:10","Vintage QOO Osaka","G","High-end luxury vintage"],
+["17:20-17:40","Object Osaka store","G","Custom patch / keychain souvenirs","Object Osaka Nishishinsaibashi"],
+["17:45-18:15","Amerikamura","C","Triangle Park, Chappie Used Clothing","Amerikamura Triangle Park"],
+["18:30-19:00","Dotonbori","F","Canal strip at night"],
+["19:05-19:45","Hozenji Yokocho","","Lantern-lit stone alley"],
+["19:50-20:45","Dinner","","Plenty around Dotonbori / Hozenji"],
+["21:00-22:00","Round1 Stadium Sennichimae","C","Spo-cha + arcade"]]},
+
+{d:"2026-12-12",city:"Osaka",k:"大阪",title:"Osaka Castle, Kita & Expo Park",stay:"Tobita Shinchi",sun:"16:47",mc:"Osaka",
+tips:["Expo Park: East/West gates close 16:30, so use the Central Gate or Japanese Garden Front Gate after that. Last entry 20:30.","Early night: Naoshima departure is 05:30 tomorrow."],
+items:[
+["08:40-09:30","To Osaka Castle","T",""],
+["09:30-11:00","Osaka Castle","P","Grounds + keep for the view"],
+["11:00-11:30","Subway to Umeda","T",""],
+["11:30-11:50","Ohatsu Tenjin","F","Small shrine","Tsuyu no Tenjinsha Ohatsu Tenjin"],
+["12:00-13:00","Lunch, Shin-Umeda Shokudogai","","Izakaya alley under the tracks"],
+["13:15-14:45","Nakazakicho","","Vintage / café wander. Picks below"],
+["14:45-15:50","To Expo '70 Park","T","Umeda, then monorail (~1 hr)"],
+["15:50-16:45","Expo '70 Park in daylight","P","Tower of the Sun + grounds","Expo 70 Commemorative Park"],
+["17:00-19:00","Ramen EXPO","C","Regional ramen, ~¥900/bowl. Last order 20:30","Expo 70 Commemorative Park Festival Plaza"],
+["19:00-20:20","Illumi-Night Winder","C","Lights + projection mapping on the Tower of the Sun","Tower of the Sun"],
+["20:20-21:30","Return to Tobita Shinchi","T","Pack for tomorrow"]],
+lists:[{t:"Nakazakicho picks",i:[
+["green pepe","Showa retro clothes / tableware"],["Orange","American-import vintage"],["Elulu by JAM","Women's vintage dresses"],["POPEYE","1950s-60s vintage"],["Salon de AManTo","100-year-old machiya café"],["Neel Nakazakicho","Crepes, katsu sandwiches"],["majocafe","Café + handmade accessories"]]}]},
+
+{d:"2026-12-13",city:"Naoshima",k:"直島",title:"Art island",stay:"Uno",sun:"16:56",mc:"Naoshima",
+tips:["Fixed anchors: 09:22 ferry · e-bikes 09:30 · Minamidera 11:20 (no-show voids the ticket) · Chichu 13:00 (void after 13:30) · Valley last entry 15:30 · bikes back by 18:00 · 20:25 ferry.",
+"Late? Shorten the three morning houses, never Minamidera. If the 13:00 shuttle is missed, the 13:25 arrives too late for Chichu.",
+"If the 17:14 shuttle is full, walk straight to Tsutsuji-so and call Ougiya. Skip I Love Yu before risking dinner or the 20:05 terminal arrival.",
+"No lunch slot: buy a snack in Uno. No food inside Chichu. Check ferry status in the morning."],
+items:[
+["05:30-05:44","Walk to Dobutsuen-mae","T","Cabin bags only"],
+["05:44-06:04","Midosuji Line → Shin-Osaka","T",""],
+["06:04-06:25","Shinkansen transfer","T","Straight to the platform"],
+["06:25-07:14","Sakura 741 → Okayama","B T","Reserved seats"],
+["07:14-07:40","Okayama transfer","T","Find the Uno Line platform"],
+["07:40-08:25","JR 639M → Uno","T","Direct local, separate fare"],
+["08:25-09:10","Uno: bags, ferry ticket, snack","","Lockers inside JR Uno Station gates (terminal has none) unless the host stores bags","Uno Station"],
+["09:22-09:42","Ferry Uno → Miyanoura","T","¥370, buy on the day"],
+["09:42-10:00","Collect e-bikes at Ougiya","B","09:30 booking. Mention 11:20 Minamidera. Check lights, brakes, lock","Ougiya Naoshima"],
+["10:00-10:20","Cycle to Honmura","T","Park, then walk the houses"],
+["10:20-10:30","Ishibashi","B","10-min express. Closes 12:00","Ishibashi Art House Project Naoshima"],
+["10:37-10:47","Haisha","B","Collage interior, mini Statue of Liberty","Haisha Art House Project Naoshima"],
+["10:54-11:04","Kadoya","B","Water-and-light installation","Kadoya Art House Project Naoshima"],
+["11:04-11:14","Walk to Minamidera","T","Direct; no ANDO detour"],
+["11:14-11:20","Minamidera check-in","R","QR ready, wait at reception"],
+["11:20-11:45","Minamidera","B C","James Turrell, total darkness. No re-entry","Minamidera Naoshima"],
+["11:45-11:57","Walk to Go'o Shrine","T",""],
+["11:57-12:12","Go'o Shrine","B","Underground glass staircase","Go'o Shrine Naoshima"],
+["12:19-12:29","Gokaisho","B","Last of the 5 houses","Gokaisho Art House Project Naoshima"],
+["12:29-12:44","Cycle to Tsutsuji-so East Gate","T","Lock bikes; no bikes inside the estate","Tsutsuji-so Naoshima"],
+["12:44-13:00","Queue for the free shuttle","R","13:00 departure, 24 seats"],
+["13:00-13:07","Shuttle → Chichu (stop G)","T","Public Benesse shuttle, not the guest bus"],
+["13:07-13:15","Ticket Center → museum gate","R","QR at the gate by 13:30 latest"],
+["13:15-14:30","Chichu Art Museum","B C","Monet, Turrell, De Maria. No photos, no re-entry","Chichu Art Museum"],
+["14:30-14:40","Walk to shuttle stop G","T",""],
+["14:40-14:42","Shuttle → Valley / Lee Ufan (F)","T","If full, walk"],
+["14:42-15:07","Valley Gallery","B G","Last entry 15:30","Valley Gallery Naoshima"],
+["15:10-15:40","Lee Ufan Museum","B","","Lee Ufan Museum Naoshima"],
+["15:40-15:50","Walk to Benesse House Museum","T","Downhill"],
+["15:50-16:50","Benesse House Museum","B","~1 hour"],
+["16:50-17:05","Yellow Pumpkin & outdoor works","F W","Sunset ~16:56","Yellow Pumpkin Naoshima"],
+["17:05-17:14","Walk to stop E","T","At the stop by 17:10"],
+["17:14-17:17","Shuttle → Tsutsuji-so","T R","Must catch"],
+["17:17-17:37","Cycle to Miyanoura","T","Dark: lights on"],
+["17:37-17:50","Return bikes to Ougiya","R","Deadline 18:00"],
+["17:50-18:00","Red Pumpkin","F","By the port","Red Pumpkin Naoshima"],
+["18:00-19:00","I Love Yu bathhouse","O P","¥660, towels sold. Tattoo policy unclear","Naoshima Bath I Love Yu"],
+["19:05-19:55","Dinner at Little Plum","C","1 drink + 1 dish each. Food last order 20:30. +81 90-1112-7040","Little Plum Naoshima"],
+["20:00-20:05","Walk to ferry terminal","T",""],
+["20:25-20:45","Ferry Miyanoura → Uno","T","¥370. Fallback: 21:15 passenger boat, separate pier"]]},
+
+{d:"2026-12-14",city:"Nagoya",k:"名古屋",title:"Castle, Sakae & Ōsu hobby crawl",stay:"Near Nagoya Station",sun:"16:40",mc:"Nagoya",
+tips:["Behind? Cut the Christmas Market, then Surugaya, then shorten Oasis 21. Keep Chopper, Nadya Park, Ōsu Kannon, one retro shop and both card shops.","Compare the same card, language, parallel, condition and tax-in price at both card shops.","JR has works on Dec 14: recheck the 08:28 Uno train."],
+items:[
+["08:28-09:13","JR 642M Uno → Okayama","T","Direct"],
+["09:43-11:19","Nozomi 10 → Nagoya","T",""],
+["11:19-11:40","Drop bags at hotel","","If no early storage, use station lockers"],
+["11:40-12:10","To Nagoya Castle","T","Sakuradōri, Hisaya-odori, Meijo Line to Nagoya-jō, Exit 7"],
+["12:10-13:35","Nagoya Castle","C P","Honmaru Palace gold leaf, Ninomaru Garden. ¥1,000"],
+["13:35-14:20","Lunch: Yabaton, Kinshachi Yokocho","C","Miso-katsu","Yabaton Kinshachi Yokocho"],
+["14:20-14:45","Meijo Line to Sakae","T",""],
+["14:45-15:15","Sakae Loft: Chopper pop-up","C G","6F Variety Goods","Loft Nagoya Sakae"],
+["15:23-15:38","Oasis 21 exterior","F","Glass roof from ground level; rooftop closed","Oasis 21"],
+["15:50-16:20","Nadya Park / IDCN","C G F","Twin buildings, atrium, bridges + Loop shop on 1F","Nadya Park"],
+["16:20-16:55","Ōsu Kannon","C G F","Office first for goshuin (closes 17:00)","Osu Kannon"],
+["17:05-17:35","MEIKOYA","C","Broad retro stock","Meikoya Osu Nagoya"],
+["17:35-18:00","Super Potato Nagoya","C","PC Engine, Mega Drive, soundtrack CDs"],
+["18:00-18:15","Surugaya Ōsu Main","O","Price cross-check","Surugaya Nagoya Osu"],
+["18:20-18:45","Card Labo Nagoya Ōsu","C","OP singles + decks"],
+["18:50-19:20","TCGshop193 Ōsu","C","Second OP comparison","TCGshop193 Osu Nagoya"],
+["19:20-19:40","Sakae Minami–Ōsu illumination","F G","North on South Ōtsu-dori","Minami Otsu-dori Nagoya"],
+["19:50-20:10","Nagoya Christmas Market","O G F","Hisaya-odori Park","Hisaya-odori Park"],
+["20:10-21:10","Dinner in Sakae","C","Tebasaki, Nagoya Cochin, Nagoya meshi"]]},
+
+{d:"2026-12-15",city:"Takayama",k:"高山",title:"Arrival, old town & Showa retro",stay:"Takayama hotel",sun:"16:37",mc:"Takayama",
+tips:["Streets may be icy: wear shoes with grip.","Coffee Don is closed Tuesdays; it stays on Dec 16."],
+items:[
+["09:45-12:20","Highway bus Nagoya → Takayama","B T","From JR Nagoya Station, to Nōhi Bus Center"],
+["12:20-12:35","Walk to hotel, drop bags","T","~7 min"],
+["12:45-13:30","Lunch: Menya Shirakawa Bettei","C","Chuka soba or white sesame tantanmen. May queue","Menya Shirakawa Bettei Takayama"],
+["13:40-14:10","Takayama Jinya","C P","¥500. Last entry 16:00"],
+["14:10-14:25","Walk north through Old Town","T",""],
+["14:25-15:25","Sakurayama Hachimangu + Floats Hall","C P","Real festival floats + Nikkokan. ¥1,000","Takayama Festival Floats Exhibition Hall"],
+["15:35-16:15","Takayama Showa-kan","C P","1950s-60s streets, Famicom, pachinko. ¥1,200","Takayama Showa Museum"],
+["16:30-16:45","Miffy Oyatsudo","","To 17:00","Miffy Oyatsudo Takayama"],
+["16:46-17:15","Funasaka Shuzo tasting","P","Coin tasting from ¥100","Funasaka Sake Brewery"],
+["17:15-17:50","Hotel check-in & reset","",""],
+["17:50-19:50","Quiet Old Town stroll","O F","Shops closed; atmosphere walk","Sanmachi Suji"],
+["20:00-21:00","Dinner nearby","","Pick a place with confirmed evening service"]]},
+
+{d:"2026-12-16",city:"Takayama",k:"高山",title:"Morning market, Shirakawa-go & Hida no Sato",stay:"Takayama hotel",sun:"16:38",mc:"Takayama",
+tips:["Drop the Sanmachi pass first, then shorten Coffee Don. Protect the 09:50 and 14:00 buses.","If the bus back misses the 15:00 Sarubobo Bus, take a taxi to Hida no Sato. If it's very late, skip Hida no Sato.","If the Shirakawa-go viewpoint shuttle is suspended, stay in the village; don't attempt the icy path."],
+items:[
+["07:45-08:00","Leave hotel","T",""],
+["08:00-08:35","Miyagawa Morning Market","C F","Produce, pickles, mochi, coffee","Miyagawa Morning Market"],
+["08:35-08:55","River stroll & Nakabashi Bridge","F","","Nakabashi Bridge Takayama"],
+["08:55-09:15","Coffee Don","P","Kissaten since 1951","Coffee Don Takayama"],
+["09:15-09:25","Short Sanmachi pass","O F","Photos / souvenirs","Sanmachi Suji"],
+["09:25-09:50","Walk to Nōhi Bus Center","T","15 min; at platform by 09:40"],
+["09:50-10:40","Bus → Shirakawa-go","B T",""],
+["10:40-13:45","Shirakawa-go","C P","Viewpoint shuttle 11:00 up / 11:50 down (¥300 each). Wada House ~12:00 (¥400). Lunch ~12:30. Back at terminal 13:45","Shirakawa-go"],
+["14:00-14:50","Bus → Takayama","B T",""],
+["15:00-15:09","Sarubobo Bus → Hida no Sato","T R","10-min connection; taxi if missed"],
+["15:10-16:20","Hida no Sato","C P","Open-air gassho village. ¥700, or ¥1,000 set with bus","Hida Folk Village"],
+["16:29-16:44","Sarubobo Bus → Takayama","T","At the stop by 16:20"],
+["16:55-17:30","Rest, freshen up","",""],
+["17:30-19:00","Dinner: Hida beef","C","Steak, nigiri-style or robatayaki"],
+["19:00-20:00","Dessert / free time","O","Hida beef croquette or mitarashi dango if open"]]},
+
+{d:"2026-12-17",city:"Izu-Nagaoka",k:"伊豆長岡",title:"Ryokan & Izu Panorama Park",stay:"Ryokan, 13 min from Izu-Nagaoka Sta.",sun:"16:34",mc:"Izunokuni",
+tips:["Weather: clear → go. Cloudy but dry → check the live camera first. Rain, wind or poor visibility → skip and stay at the ryokan. Don't move it to Dec 18."],
+items:[
+["→12:45","Trains Takayama → Izu-Nagaoka","B T","Booked chain, arrives 12:45"],
+["12:45-12:58","Walk to ryokan","T","13 min"],
+["12:58-13:15","Drop bags / check in","","Keep a light day bag"],
+["13:21-13:40","Bus to Onsenki + walk","T","13:21 preferred, 13:36 backup. Walk 820 m from Onsenki (温泉駅)"],
+["13:40-15:45","Izu Panorama Park + Ao Terrace","C P W","Ropeway return ~¥3,000 advance / ¥3,500 same day. Trim café/footbath first","Izu Panorama Park"],
+["15:45-16:00","Descend, walk to bus stop","T","Down by 16:00"],
+["16:05-16:19","Bus → Izu-Nagaoka Station","T","¥230. Taxi if missed"],
+["16:35","Ryokan: onsen, kaiseki dinner, rest","",""]]},
+
+{d:"2026-12-18",city:"Shuzenji",k:"修善寺",title:"Mount Daruma & Shuzenji",stay:"Ryokan, Izu-Nagaoka",sun:"16:34",mc:"Shuzenji Izu",
+tips:["The 10:25 C35 bus anchors the day. Miss the 16:23 C10? Walk to the station (~30 min, no bags) or take a taxi."],
+items:[
+["07:30-08:30","Breakfast + ryokan bath","",""],
+["08:45-08:58","Walk to Izu-Nagaoka Station","T",""],
+["09:09-09:22","Izu-Hakone Railway → Shuzenji","T","¥310"],
+["09:22-10:15","Coffee / station buffer","","At Tokai Bus platform 2 by 10:15"],
+["10:25-10:51","Bus C35 → Daruma-yama","T","Platform 2, ~¥930"],
+["10:51-12:10","Daruma-yama viewpoint + Rest House","C W","Fuji and Suruga Bay. Coffee or a small bite","Darumayama Kogen Rest House"],
+["12:20-12:40","C35 back → Shuzenji Onsen","T","Get off at Shuzenji Onsen, not the station"],
+["12:50-13:40","Lunch: Koko soba","C G","Handmade 100% soba until sold out. Alt: Bokunenjin (call 0558-73-0073)","Koko soba Shuzenji"],
+["13:40-14:10","Bamboo Forest Path","G F","","Chikurin no Komichi Shuzenji"],
+["14:10-14:35","Katsura River & Tokko-no-yu","F","Photo stop, not a bath","Tokko-no-yu Shuzenji"],
+["14:35-14:55","Hie Shrine","F","Huge sacred trees","Hie Shrine Shuzenji"],
+["14:55-15:20","Shuzenji Temple","","Free grounds; goshuin ~¥500 (to 16:30)","Shuzenji Temple"],
+["15:20-15:35","Mitsubo Shōten","","Wasabi soft-serve","Mitsubo Shoten Shuzenji"],
+["15:35-15:55","Gengaku + Kameya","","Black sesame manju; gelato and wasabi goods","Shuzenji Kameya"],
+["15:55-16:15","Walk to Shuzenji Onsen bus stop","T","Be there by 16:15"],
+["16:23-16:31","C10 → Shuzenji Station","T","Then train + walk. Back ~17:00-17:15"]]},
+
+{d:"2026-12-19",city:"Izu → Tokyo",k:"東京",title:"Strawberries, then Tokyo",stay:"Aiki House, Nishi-Sugamo",sun:"16:30",mc:"Tokyo",
+tips:["Ema running late? Take the ~10:45 local, then Hikari 702 (Mishima 11:58 → Tokyo 12:42).","Leaving Aiki House after 14:45: skip Shiinamachi. After 15:15: drop Mejiro too."],
+items:[
+["07:00-07:45","Breakfast + last bath","","Bags packed before breakfast ends"],
+["07:45-08:20","Check out","","Taxi booked via the ryokan the night before"],
+["08:25-08:40","Taxi to Ema Strawberry Centre","T","~¥1,500"],
+["09:00-09:10","Reception, ask about bags","B","9:00-9:59 reception slot. Bag storage not promised","Ema Strawberry Center Izunokuni"],
+["09:10-09:40","Strawberry picking","C P G","30 min all-you-can-eat. ¥2,500"],
+["09:40-09:55","Farm shop, collect bags","",""],
+["09:55-10:10","Taxi to Izu-Nagaoka Station","T",""],
+["10:27-10:48","Izu-Hakone local → Mishima","T","On the platform by 10:15"],
+["11:24-12:18","Kodama 810 → Tokyo","T",""],
+["12:18-13:05","Tokyo Station → Aiki House","T","30-40 min"],
+["13:05-14:15","Check in & reset","",""],
+["14:15-14:45","To Mejiro","T",""],
+["14:45-15:30","Mejiro Garden","C","Compact Japanese garden"],
+["15:30-15:50","Mejiro → Shiinamachi","T",""],
+["15:50-16:35","Shiinamachi streets","O","Manga-history neighbourhood","Shiinamachi Station"],
+["16:35-16:55","To Ikebukuro","T",""],
+["17:00-18:00","BOOKOFF Ikebukuro Sunshine 60-dori","C","Recon browse"],
+["18:10-19:10","Ikebukuro Mikado","C","Retro arcade","Game Center Mikado Ikebukuro"],
+["19:15-20:15","Dinner in Ikebukuro","",""],
+["20:15","Return to Nishi-Sugamo","T","Early night; flea market tomorrow"]]},
+
+{d:"2026-12-20",city:"Tokyo",k:"東京",title:"Flea market, Kojima Productions, Shibuya",stay:"Aiki House, Nishi-Sugamo",sun:"16:30",mc:"Tokyo",
+tips:["Check the Tokyo City Flea Market notice in the morning. If it's cancelled, keep the 13:40 Kojima visit fixed."],
+items:[
+["07:10-08:35","To Oi Racecourse","T",""],
+["09:00-11:45","Tokyo City Flea Market","C","Cameras, analog electronics, records, toys, clothes","Oi Racecourse Tokyo City Flea Market"],
+["11:45-12:50","To Azabudai Hills","T","Monorail to Hamamatsucho, then subway"],
+["12:50-13:25","Lunch near Kamiyacho","","Quick"],
+["13:25-13:40","Gallery arrival buffer","","Toilets, ticket scan, bags"],
+["13:40-15:10","Kojima Productions: Beyond the Strand","B C","Date ticket; Dec 20 is the final day","Azabudai Hills Gallery"],
+["15:10-15:55","Azabudai → Shibuya","T","Kamiyacho, Ebisu, Shibuya"],
+["15:55-16:05","Hachiko + Shibuya Crossing","F",""],
+["16:10-16:50","One Piece shop + Mugiwara Store","C","MAGNET: B1F TCG shop, 6F Mugiwara Store","MAGNET by Shibuya109"],
+["17:00-17:50","Tower Records Shibuya","C",""],
+["18:05-19:20","Shibuya PARCO","C","Nintendo, Pokémon, chosen floors"],
+["19:40-20:05","Hikarie Sky Lobby","F","City view","Shibuya Hikarie"],
+["20:15-21:15","Dinner","","Near Hikarie / east exit"],
+["21:15-21:35","Shibuya Stream stroll","O F",""],
+["21:35","Return to Nishi-Sugamo","T",""]]},
+
+{d:"2026-12-21",city:"Tokyo",k:"東京",title:"Asakusa cooking class, Kappabashi & Ueno",stay:"Aiki House, Nishi-Sugamo",sun:"16:31",mc:"Tokyo",
+tips:["SOBAGIRI: 1F Matsugaya Center Building, 3-1-12 Matsugaya, Taito City. Keep the 11:00-11:40 buffer."],
+items:[
+["08:00-08:40","Nishi-Sugamo → Asakusa","T",""],
+["08:40-09:35","Sensō-ji + Asakusa Shrine","C","Goshuin; beat the tour groups","Sensoji"],
+["09:35-10:00","Nakamise / Kaminarimon","F",""],
+["10:05-10:25","Asakusa Culture Tourist Info Center","F","Free upper-floor view","Asakusa Culture Tourist Information Center"],
+["10:30-11:00","Asakusa Underground Street","C","Showa-retro"],
+["11:00-11:40","Walk to SOBAGIRI","T","Arrive, check in with host"],
+["11:45-12:45","SOBAGIRI cooking class + lunch","B C","Airbnb experience","3-1-12 Matsugaya, Taito City, Tokyo"],
+["12:45-13:15","Coffee / reset","",""],
+["13:15-15:20","Kappabashi Kitchenware Town","C","Knives, tableware, ceramics, food samples","Kappabashi Dougu Street"],
+["15:20-15:45","To Ueno Park edge","T",""],
+["15:45-16:20","Kiyomizu Kannon-dō & Benten-dō","C","","Kiyomizu Kannondo Ueno"],
+["16:25-18:20","Ameyoko","C","Market streets; dinner here if convenient"],
+["18:20","Dinner / return","",""]]},
+
+{d:"2026-12-22",city:"Tokyo",k:"東京",title:"Meiji Jingu, Harajuku & Snoopy Museum",stay:"Aiki House, Nishi-Sugamo",sun:"16:31",mc:"Tokyo",
+tips:["Snoopy may admit late arrivals with a wait, but aim for 15:00."],
+items:[
+["08:20-09:05","To Meiji Jingu","T",""],
+["09:05-10:20","Meiji Jingu","C F","Main approach, shrine, goshuin"],
+["10:35-10:50","Tōgō Shrine","O F","Only if on schedule","Togo Shrine Harajuku"],
+["10:50-11:20","Takeshita / Harajuku backstreets","","Short","Takeshita Street"],
+["11:20-11:50","Kiddy Land","C G","Character goods","Kiddy Land Harajuku"],
+["11:50-12:30","Cat Street / Omotesando side streets","C","Shorten if needed","Cat Street Shibuya"],
+["12:30-13:00","Quick lunch","","Near the station"],
+["13:00-14:40","Harajuku → Minami-machida","T","Target 14:40"],
+["14:40-15:00","Arrival / ticket check","",""],
+["15:00-16:40","Snoopy Museum Tokyo","B C G","15:00 entry"],
+["16:45-18:00","PEANUTS Cafe","G","Not booked; check queue","PEANUTS Cafe Minami-machida"],
+["18:00","Return to Nishi-Sugamo","T",""]]},
+
+{d:"2026-12-23",city:"Tokyo",k:"東京",title:"ONE PIECE BASE SHOP & west Tokyo",stay:"Aiki House, Nishi-Sugamo",sun:"16:31",mc:"Tokyo",
+tips:["QR goes live in the ONE PIECE BASE app at 09:05: My Page → ONE PIECE BASE SHOP → Entry Reservation. Refresh right before scanning; screenshots don't work.",
+"Arrive together by 10:55 with both passports. One transaction per person per day. Keep the confirmation email.",
+"If BASE runs past 90 min, shorten Golden Gai first. Keep Nakano and Koenji."],
+items:[
+["08:30-09:05","To Shinjuku Gyoen","T",""],
+["09:05-10:00","Shinjuku Gyoen","C","Leave by 10:00"],
+["10:00-10:30","To Shinjuku Marui","T",""],
+["10:30-10:50","Buffer near Marui","","Restroom, coffee, check the app"],
+["10:50-11:00","Meeting point, Marui Main Bldg 1F","B","Outdoor assembly 11:00","Shinjuku Marui Main Building"],
+["11:05-12:35","ONE PIECE BASE SHOP","B C","Standard entry 11:05, companion registered","Shinjuku Marui Main Building"],
+["12:35-13:10","Quick lunch","",""],
+["13:10-13:35","Cross to west Shinjuku","T",""],
+["13:35-14:20","Map Camera","C","Cameras","Map Camera Shinjuku"],
+["14:20-14:45","To Nakano","T","JR Chuo westbound"],
+["14:45-17:15","Nakano Broadway","C","Collectibles, manga, TCG. Keep 2 h+"],
+["17:15-17:30","Nakano → Koenji","T",""],
+["17:30-18:50","Koenji-kita thrift circuit","C","Before shops close","Koenji Kitanaka Street"],
+["18:50-19:10","Koenji → Shinjuku","T",""],
+["19:15-20:05","Omoide Yokocho","C","Dinner / food alley"],
+["20:10-20:55","Kabukicho circuit","C","Gate, Godzilla Road, Kabukicho Tower","Godzilla Head Shinjuku"],
+["20:55-21:30","Golden Gai","C","Walk-through or one drink"],
+["21:30","Return to Nishi-Sugamo","T",""]],
+alts:[{t:"Backup: no-BASE route",note:"Only if the 11:05 booking can't be used. Don't assume walk-in entry. Switch Dec 25 to Kagurazaka too.",items:[
+["09:10-09:45","Nishi-Sugamo → Jimbocho","T","Toei Mita Line"],
+["09:45-10:20","Coffee in Jimbocho","",""],
+["10:20-12:45","Jimbocho Book Town","C G",""],
+["12:45-13:25","Lunch in Jimbocho","",""],
+["13:25-13:55","Jimbocho → west Shinjuku","T",""],
+["14:00-14:45","Map Camera","C","","Map Camera Shinjuku"],
+["15:10-17:35","Nakano Broadway","C",""],
+["17:50-19:10","Koenji-kita thrift circuit","C","","Koenji Kitanaka Street"],
+["19:35-20:20","Omoide Yokocho","C",""],
+["20:25-21:10","Kabukicho circuit","C","","Godzilla Head Shinjuku"],
+["21:10-21:45","Golden Gai","C",""]]}]},
+
+{d:"2026-12-24",city:"Tokyo",k:"東京",title:"Open-Air Museum, Kichijoji & Roppongi",stay:"Aiki House, Nishi-Sugamo",sun:"16:32",mc:"Tokyo",
+tips:["City View: check in 16:00-16:25. Mori: check in 17:00-17:25. Leave the 52F deck at 16:55 and take the escalator to 53F."],
+items:[
+["07:55-09:15","To Edo-Tokyo Open-Air Museum","T","JR + bus; don't cut this buffer"],
+["09:15-09:30","Arrival / opening buffer","",""],
+["09:30-12:10","Edo-Tokyo Open-Air Architectural Museum","C","East commercial zone, major houses, interiors","Edo-Tokyo Open Air Architectural Museum"],
+["12:10-12:55","To Kichijoji","T","Bus + JR"],
+["13:00-13:35","Lunch in Kichijoji","",""],
+["13:35-14:05","Inokashira Park","C F","Short daylight walk"],
+["14:05-14:30","Paper Message","G","25-min browse","Paper Message Kichijoji"],
+["14:30-15:45","Kichijoji → Roppongi Hills","T","Chuo Line to Shinjuku, Oedo Line"],
+["15:45-16:00","City View entrance prep","","Museum Cone entrance"],
+["16:00-16:55","Tokyo City View","B C","Sunset ~16:32. Leave 52F at 16:55","Tokyo City View Roppongi Hills"],
+["16:55-17:05","Escalator to Mori (53F)","T","At the gate by 17:05-17:10"],
+["17:10-19:30","Mori Art Museum: Mariko Mori","B C","All That Shines","Mori Art Museum"],
+["19:30-19:45","Exit / descend","",""],
+["19:45-20:10","Keyakizaka illumination","C F","Tokyo Tower view","Keyakizaka Street Roppongi"],
+["20:10-20:30","Walk to restaurant","T",""],
+["20:30-22:00","Hikarimono Sushi & Tsuma","B","Christmas Eve dinner","Hikarimono Sushi Tsuma Roppongi"],
+["22:15","Return to Nishi-Sugamo","T",""]]},
+
+{d:"2026-12-25",city:"Tokyo",k:"東京",title:"Nezu, Yanaka, Jimbocho & Ginza",stay:"Aiki House, Nishi-Sugamo",sun:"16:33",mc:"Tokyo",
+tips:["Jimbocho is the default because the BASE booking is confirmed. If BASE fell through, use the Kagurazaka backup; the Ginza part then runs ~15 min earlier.","Marunouchi Gyoko-dori display ends tonight."],
+items:[
+["08:15-08:50","To Nezu","T",""],
+["08:50-09:35","Nezu Shrine","C","Torii path, goshuin"],
+["09:35-09:55","Walk to Yanaka","T",""],
+["09:55-10:40","Yanaka lanes / cemetery edge","C F","","Yanaka Cemetery"],
+["10:40-11:35","Yanaka Ginza","C","Shops and snacks"],
+["11:35-12:10","To Jimbocho","T",""],
+["12:10-12:45","Lunch in Jimbocho","",""],
+["12:45-14:45","Jimbocho Book Town","C G","Books, posters, magazines. 2 h minimum"],
+["14:45-15:10","Jimbocho → Kyobashi","T",""],
+["15:10-16:10","National Film Archive of Japan","C G","1F shop + 4F film library (12-18). No exhibition"],
+["16:20-16:40","Morioka Shoten","O G","One-book bookstore; opening unconfirmed","Morioka Shoten Ginza"],
+["16:50-17:20","Ginza Itoya","C G","Flagship stationery"],
+["17:30-18:00","Gentle Monster Ginza","C","Architectural retail"],
+["18:10-18:40","GINZA SIX","O","Skip if late"],
+["18:50-19:20","Hakuhinkan Toy Park","C G","","Hakuhinkan Toy Park Ginza"],
+["19:20-19:45","Hakuhinkan → Tokyo Station","T","Walk to Shimbashi, JR"],
+["19:45-20:15","Tokyo Character Street","C G","Yaesu side, to 20:30"],
+["20:15-20:30","Walk to Marunouchi Naka-dori","T",""],
+["20:30-20:55","Marunouchi illumination","C F","","Marunouchi Naka-dori"],
+["21:00-21:10","Tokyo International Forum","O F","Architecture pass"],
+["21:15-22:15","Dinner around Yurakucho","C","Reserve near Yurakucho / Hibiya","Yurakucho Station"],
+["22:15","Return (Toei Mita from Hibiya)","T",""]],
+alts:[{t:"Backup: Kagurazaka instead of Jimbocho",note:"Use only if the BASE booking fell through. Rejoin at Kyobashi.",items:[
+["11:35-12:10","To Kagurazaka","T",""],
+["12:10-12:50","Lunch in Kagurazaka","","Christmas Day hours vary"],
+["12:55-13:15","Akagi Shrine","C F","Contemporary shrine architecture","Akagi Shrine Kagurazaka"],
+["13:15-14:30","Kagurazaka lanes","C F","Backstreets and slopes","Kagurazaka"],
+["14:30-14:55","Kagurazaka → Kyobashi","T",""]]}]},
+
+{d:"2026-12-26",city:"Tokyo",k:"東京",title:"Kuramae, Kanda Myojin & Akihabara",stay:"Aiki House, Nishi-Sugamo",sun:"16:34",mc:"Tokyo",
+tips:["Running late: cut Trader / Akibaoo first, then the Shinsoku bonus. Keep HEY to about an hour.","Tonight: sort purchases and decide whether a checked bag is worth it."],
+items:[
+["09:00-09:40","Nishi-Sugamo → Kuramae","T",""],
+["09:40-10:50","Kuramae neighbourhood / coffee","","Slow browse","Kuramae"],
+["11:00-12:00","Kakimori","C G","Stationery, paper, notebooks. Opens 11:00","Kakimori Kuramae"],
+["12:00-12:40","Lunch in Kuramae","",""],
+["12:40-13:10","To Kanda Myojin","T",""],
+["13:10-13:30","Kanda Myojin","C F","Goshuin; tech / anime shrine"],
+["13:30-14:00","Hijiri Bridge","C F","Railway view, then walk to BEEP","Hijiribashi Bridge"],
+["14:00-14:40","BEEP Akihabara","C","Retro PCs, consoles, arcade boards. In SEEKBASE"],
+["14:40-15:00","Hard Off Akihabara","C","Cameras, audio, games"],
+["15:00-15:30","OtaChu Akihabara 5th","C","OP singles / sealed","OtaChu Akihabara"],
+["15:30-16:00","Surugaya Game Museum","C","Retro games (not the main building)","Surugaya Akihabara Game Museum"],
+["16:00-16:20","Shinsoku Akihabara Main","O","Bonus scan. 3F AKIHABARA KADAN","Shinsoku Akihabara"],
+["16:20-16:50","TCG LOUNGE","C","Browse only","TCG LOUNGE Akihabara"],
+["16:50-17:25","Trading Card Shop YK","C","High-end graded singles","Card Shop YK Akihabara"],
+["17:25-17:55","Card Shop Raftel","C","OP specialist","Card Shop Raftel Akihabara"],
+["17:55-18:30","OneTies","C","Overseas-language, graded, sealed. Opens 13:00","OneTies Akihabara"],
+["18:30-19:05","Radio Kaikan TCG floors","C","Card Labo 9F first; magi 5F, TCG Park 7F","Akihabara Radio Kaikan"],
+["19:05-19:35","Trader HQ / Akibaoo","O","Both close 20:00","Trader Akihabara"],
+["19:35-20:10","Dinner in Akihabara","",""],
+["20:15-21:15","HEY arcade","C","Taito, open to 23:30","HEY Akihabara"]],
+lists:[{t:"Akihabara backups (not scheduled)",i:[
+["Cardon Akihabara Main","Daiichi Denpa B2F. 9:00-22:00, 300+ titles. Best extra comparison"],["Card Rush Akihabara 2nd","Omori Bldg 1-2F. Sat 11:00-21:00"],["CARD WINGS Akihabara","One Piece floor on 2F"],["Shinsoku Akihabara No.2","Laox B1F. Sat 11:00-19:00"],["Torecaru Akihabara","Akiba1131 9F. Check OP stock first"],["Hobby Station (Radio Kaikan 1F)","One Piece listed"]]}]}
+];
+
+const KEY="jp26-done-v1", $=s=>document.querySelector(s);
+let done={}, canSave=true; try{done=JSON.parse(localStorage.getItem(KEY))||{};localStorage.setItem(KEY+"-t","1");localStorage.removeItem(KEY+"-t")}catch(e){canSave=false}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+const W=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],M=s=>{const[h,m]=s.split(":");return h*60+ +m};
+const kid=(d,n)=>encodeURIComponent(d.d+"|"+n);
+const dnum=d=>+d.d.slice(8), wday=d=>W[new Date(d.d+"T12:00:00").getDay()];
+const tags=it=>(it[2]||"").split(" ").filter(Boolean);
+const checkable=it=>!tags(it).includes("T");
+function jst(){const s=new Date().toLocaleString("sv-SE",{timeZone:"Asia/Tokyo"});return{date:s.slice(0,10),min:M(s.slice(11,16))}}
+function span(items,i){const t=(items[i][0].match(/\d{1,2}:\d{2}/g)||[]).map(M);const nx=items[i+1]&&(items[i+1][0].match(/\d{1,2}:\d{2}/)||[])[0];return[t[0],t[1]??(nx?M(nx):t[0]+60)]}
+function dayStats(d){let n=0,c=0;for(const it of d.items)if(checkable(it)){n++;if(done[decodeURIComponent(kid(d,it[1]))])c++}return[c,n]}
+const isDone=(d,n)=>!!done[d.d+"|"+n];
+
+const LBL={B:"Booked",C:"Core",O:"Optional",F:"Free",P:"Paid",G:"Partner",W:"Weather",R:"Tight"};
+const tick='<svg viewBox="0 0 24 24" fill="none" stroke="var(--surface)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function row(d,it,cls=""){
+  const[t,n,,note="",q]=it,tg=tags(it),tr=tg.includes("T"),k=kid(d,n),dn=!tr&&isDone(d,n);
+  const times=t.replace("→","→ ").split("-").map(x=>`<span>${x}</span>`).join("");
+  const pills=tg.filter(x=>LBL[x]).map(x=>`<span class="tg ${x}">${LBL[x]}</span>`).join("");
+  const map=tr?"":`<a class="map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q||n+", "+d.mc)}">Map ↗</a>`;
+  return `<li class="row${tr?" tr":""}${tg.includes("B")?" bk":""}${dn?" done":""} ${cls}" data-k="${k}">
+    <div class="t">${times}</div>
+    <div class="body"><div class="nm">${n}</div>${note?`<div class="note">${note}</div>`:""}${pills||map?`<div class="tags">${pills}${map}</div>`:""}</div>
+    ${tr?"<div></div>":`<button class="chk" data-k="${k}" aria-pressed="${dn}" aria-label="Mark ${n.replace(/"/g,"")} done">${tick}</button>`}
+  </li>`}
+
+let view=null, pendingScroll=null;
+function renderStrip(){
+  const today=jst().date;
+  $("#strip").innerHTML=DAYS.map((d,i)=>{const[c,n]=dayStats(d);return `<button class="chip${d.d===today?" today":""}" data-i="${i}" aria-current="${view===i}" aria-label="${wday(d)} Dec ${dnum(d)}, ${d.city}">
+    <span class="w">${wday(d)}</span><span class="n">${dnum(d)}</span><span class="k">${d.k}</span><span class="bar"><i style="width:${n?c/n*100:0}%"></i></span></button>`}).join("");
+  let c=0,n=0;DAYS.forEach(d=>{const s=dayStats(d);c+=s[0];n+=s[1]});
+  const ti=DAYS.findIndex(d=>d.d===today);
+  const days=Math.round((new Date(DAYS[0].d)-new Date(today))/864e5);
+  $("#status").textContent=(ti>=0?`Day ${ti+1} of ${DAYS.length}`:days>0?`Starts in ${days} day${days>1?"s":""}`:"Trip done")+` · ${c}/${n} done`;
+  $("#tabDay").setAttribute("aria-current",view!=="bk");$("#tabBk").setAttribute("aria-current",view==="bk");
+}
+function renderDay(i){
+  const d=DAYS[i],[c,n]=dayStats(d),now=jst();let banner="",nowIdx=-1;
+  if(d.d===now.date){
+    const its=d.items;for(let j=0;j<its.length;j++){const[s,e]=span(its,j);if(e>now.min&&!(checkable(its[j])&&isDone(d,its[j][1]))){nowIdx=j;break}}
+    if(nowIdx>=0){const[s,e]=span(d.items,nowIdx),it=d.items[nowIdx];banner=`<div class="banner"><span class="lbl">${s<=now.min?"Now":"Next "+it[0].split("-")[0]}</span><span class="txt">${it[1]}</span></div>`}
+    else banner=`<div class="banner"><span class="lbl">Today</span><span class="txt">All done. Rest up.</span></div>`;
+  }
+  const sec=(t,items,note)=>`<details open><summary>${t}${note?` <small>${note}</small>`:""}</summary><ul class="list">${items.map(it=>row(d,it)).join("")}</ul></details>`;
+  $("#main").innerHTML=`
+  <div class="dayhead"><div class="kanji">${d.k}</div>
+    <h1>${d.title}</h1>
+    <div class="meta"><span>${wday(d)} ${dnum(d)} Dec · <b>${d.city}</b></span><span>Stay: <b>${d.stay}</b></span><span>Sunset <b>${d.sun}</b></span></div></div>
+  <div class="prog"><span>${c}/${n}</span><div class="track"><i style="width:${n?c/n*100:0}%"></i></div></div>
+  ${banner}
+  <h2 class="sec">Schedule</h2>
+  <ul class="list">${d.items.map((it,j)=>row(d,it,j===nowIdx?"now":"")).join("")}</ul>
+  ${(d.alts||[]).map(a=>`<details><summary>${a.t}</summary>${a.note?`<div class="tips"><p>${a.note}</p></div>`:""}<ul class="list">${a.items.map(it=>row(d,it)).join("")}</ul></details>`).join("")}
+  ${(d.lists||[]).map(l=>sec(l.t,l.i.map(([nm,nt])=>["",nm,"",nt]))).join("")}
+  ${d.tips?`<details><summary>Plan notes <small>${d.tips.length}</small></summary><div class="tips">${d.tips.map(p=>`<p>${p}</p>`).join("")}</div></details>`:""}
+  <div class="pager"><button data-go="${i-1}" ${i?"":"disabled"}>← ${i?wday(DAYS[i-1])+" "+dnum(DAYS[i-1]):""}</button><button data-go="${i+1}" ${i<DAYS.length-1?"":"disabled"}>${i<DAYS.length-1?wday(DAYS[i+1])+" "+dnum(DAYS[i+1]):""} →</button></div>
+  <p class="foot">${canSave?"Ticks are saved on this device, in this browser.":"<b style=\"color:var(--risk)\">This browser can't save ticks; they'll reset when you close it.</b>"} Times in JST.</p>`;
+  const target=pendingScroll?document.querySelector(`.row[data-k="${pendingScroll}"]`):$(".row.now");
+  if(target)target.scrollIntoView({block:"center"});else scrollTo(0,0);
+  pendingScroll=null;
+}
+function renderBookings(){
+  const rows=[];DAYS.forEach((d,i)=>d.items.forEach(it=>{if(tags(it).includes("B"))rows.push({d,i,it})}));
+  const stays=[];DAYS.forEach(d=>{const l=stays[stays.length-1];if(l&&l.s===d.stay)l.to=d;else stays.push({s:d.stay,from:d,to:d})});
+  $("#main").innerHTML=`<h1 style="margin:0;font:700 21px var(--f-display)">Bookings & fixed times</h1>
+  <p class="note" style="margin:4px 0 0">Tap one to jump to that day.</p>
+  <h2 class="sec">Timed bookings</h2>
+  <div class="list">${rows.map(({d,i,it})=>`<button class="bkrow" data-go="${i}" data-k="${kid(d,it[1])}"><span class="d">${wday(d)} ${dnum(d)}<span>${it[0].split("-")[0]}</span></span><span><span class="nm">${it[1]}</span>${it[3]?`<span class="note" style="display:block">${it[3]}</span>`:""}</span></button>`).join("")}</div>
+  <h2 class="sec">Where you sleep</h2>
+  <div class="list">${stays.map(s=>`<div class="bkrow"><span class="d">${dnum(s.from)}${s.to!==s.from?"–"+dnum(s.to):""} Dec<span>${s.from.city}</span></span><span class="nm">${s.s}</span></div>`).join("")}</div>
+  <p class="foot">Departure day not in the PDFs. Times in JST.</p>`;
+  scrollTo(0,0);
+}
+function go(v){view=v;try{if(v!=="bk")localStorage.setItem(KEY+"-view",v)}catch(e){}
+  const h=v==="bk"?"#bookings":"#dec-"+String(dnum(DAYS[v])).padStart(2,"0");if(location.hash!==h)history.replaceState(null,"",h);
+  renderStrip();v==="bk"?renderBookings():renderDay(v);
+  const chip=document.querySelector(`.chip[data-i="${v}"]`);if(chip)chip.scrollIntoView({inline:"center",block:"nearest"});}
+function fromHash(){const h=location.hash;if(h==="#bookings")return"bk";const m=h.match(/^#dec-(\d\d)$/);if(m){const i=DAYS.findIndex(d=>dnum(d)===+m[1]);if(i>=0)return i}return null}
+function start(){
+  let v=fromHash();
+  if(v===null){const t=DAYS.findIndex(d=>d.d===jst().date);if(t>=0)v=t;else{let s=null;try{s=localStorage.getItem(KEY+"-view")}catch(e){}v=s!==null&&DAYS[+s]?+s:0}}
+  go(v);
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".chk");if(b){const k=decodeURIComponent(b.dataset.k);done[k]?delete done[k]:done[k]=1;save();
+    const y=scrollY;renderStrip();pendingScroll=null;renderDay(view);scrollTo(0,y);return}
+  const c=e.target.closest(".chip");if(c)return go(+c.dataset.i);
+  const g=e.target.closest("[data-go]");if(g){if(g.dataset.k)pendingScroll=g.dataset.k;return go(+g.dataset.go)}
+  if(e.target.closest("#tabDay")){let s=0;try{s=+localStorage.getItem(KEY+"-view")||0}catch(_){};const t=DAYS.findIndex(d=>d.d===jst().date);return go(t>=0?t:s)}
+  if(e.target.closest("#tabBk"))return go("bk");
+});
+document.addEventListener("keydown",e=>{if(view==="bk"||e.target.closest("input,textarea"))return;
+  if(e.key==="ArrowRight"&&view<DAYS.length-1)go(view+1);if(e.key==="ArrowLeft"&&view>0)go(view-1)});
+addEventListener("hashchange",()=>{const v=fromHash();if(v!==null&&v!==view)go(v)});
+setInterval(()=>{if(view!=="bk"&&DAYS[view].d===jst().date){const y=scrollY;pendingScroll=null;renderDay(view);scrollTo(0,y)}},60000);
+start();
+// offline copy when hosted (service workers need https)
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
